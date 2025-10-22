@@ -12,7 +12,7 @@ from . import _profile
 # Global
 CONTAINER_ENV = []
 def permissionResolve(target_path):
-    res = execute_ret(["sudo","chown","-R",f"{UserName}:{UserName}",target_path])
+    res = execute_ret(["chown","-R",f"{UserName}:{UserName}",target_path])
     if res!=0: FAIL(f"[-] Chown result = {res}")
     return res
 def doPatchMain(localId,dockerfile,patches):
@@ -280,7 +280,7 @@ def build_fuzzer_with_source(localId,project_name,srcmap,sanitizer,engine,arch,c
                                 custom_script=custom_script)
     # we need sudo since the docker container root touched the folder
     if CLEAN_TMP: 
-        check_call(["sudo","rm","-rf",source_dir])
+        check_call(["rm","-rf",source_dir])
     return leaveRet(result,tmp_dir)
 def build_fuzzers_impl(localId,project,project_dir,engine,
     sanitizer,architecture,source_path,
@@ -296,8 +296,8 @@ def build_fuzzers_impl(localId,project,project_dir,engine,
     # Clean The WORK/OUT DIR
     project_out  = OSS_OUT  / str(localId) 
     project_work = OSS_WORK / str(localId)
-    if project_out.exists():  check_call(["sudo","rm","-rf",project_out])
-    if project_work.exists(): check_call(["sudo","rm","-rf",project_work])
+    if project_out.exists():  check_call(["rm","-rf",project_out])
+    if project_work.exists(): check_call(["rm","-rf",project_work])
     project_out.mkdir()
     project_work.mkdir()
     
