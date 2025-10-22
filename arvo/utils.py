@@ -758,8 +758,8 @@ def crashVerify(issue,reproduce_case,tag,timeout=180,detect_uninitialized=True):
     INFO("$"*0x20)
     INFO(" "*0x20)
 
-    if not check_call(['sudo','chown','-R',f'{UserName}:{UserName}',str(issue['localId'])],OSS_OUT):
-        return None
+    # if not check_call(['sudo','chown','-R',f'{UserName}:{UserName}',str(issue['localId'])],OSS_OUT):
+    #     return None
     fuzz_target = getFuzzer(issue['localId'],OSS_OUT / str(issue['localId']))
     if fuzz_target == None:
         return None
