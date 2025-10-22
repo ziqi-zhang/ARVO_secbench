@@ -12,6 +12,8 @@ from rich.progress  import Progress
 from collections.abc import Sized
 from .avoid         import avoid_issues
 from . import _profile
+from .utils_meta import my_metadata_to_arvo_metadata
+from pdb import set_trace as st
 
 def trans_table(item_name,item_url,item_type):
     if _profile.EVAL_NOURLFIX:
@@ -410,6 +412,7 @@ def getCrashType(localId):
     return getIssue(localId)['crash_type']
 def getAllIssues():
     data = getMetadata()
+    raise NotImplementedError
     res = []
     for line in data:
         issue = json.loads(line)
@@ -419,9 +422,9 @@ def getIssue(localId):
     data = getMetadata()
     if isinstance(localId,str):
         localId = int(localId)
-    for _ in data:
-        issue = json.loads(_)
-        if(issue['localId']==localId):
+    for example in data:
+        issue = my_metadata_to_arvo_metadata(example)
+        if(int(issue['localId'])==localId):
             return issue
     eventLog(f"No such issue: {localId}")
     return False
@@ -500,8 +503,9 @@ def getSanitizer(fuzzer_sanitizer):
     return fuzzer_sanitizer
 def getMetadata():
     with open(MetaDataFile) as f:
-        data = f.readlines()
-    return data
+        # data = f.readlines()
+        data = json.load(f)
+    return data["bugs"]
 def str2date(issue_date,offset="+0000"):
     return datetime.strptime(issue_date+" "+offset, '%Y%m%d%H%M %z')
 def issue_record(name,localId,des,log_addr = "_CrashLOGs",retv=False):

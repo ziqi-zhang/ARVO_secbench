@@ -2,10 +2,12 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from .reproducer import verify
+# from .reproducer import verify
+from .myreproducer import verify_all_issues, verify_all_issues_multithread, verify
 from .utils import *
 from .Locator import report
 from .utils_log import *
+from .utils_meta import my_getMeta
 
 def cli_reproduce(localId):
     res = verify(localId, False)
@@ -16,6 +18,18 @@ def cli_reproduce(localId):
     else:
         print("[-] Failed to Reproduce")
         return False
+
+def cli_srcmap():
+    # Download all the srcmaps for the oss-fuzz issues
+    res = my_getMeta()
+    print(res)
+
+def cli_reproduce_all():
+    res = verify_all_issues(False)
+
+def cli_reproduce_all_multithread(num_threads=10):
+    res = verify_all_issues_multithread(False, num_threads)
+
 
 def cli_report(localId):
     res = report(localId,False)
@@ -98,6 +112,13 @@ def main():
     # summary
     p_summary = subparsers.add_parser("summary", help="Print the summary of current reproducing process")
 
+    # debug
+    p_debug = subparsers.add_parser("debug", help="Debug the reproducing process")
+    p_metadata = subparsers.add_parser("srcmap", help="Get the srcmap")
+    p_reproduce_all = subparsers.add_parser("reproduce_all", help="Reproduce all the issues")
+    p_reproduce_all_multithread = subparsers.add_parser("reproduce_all_multithread", help="Reproduce all the issues using multiple threads")
+    p_reproduce_all_multithread.add_argument("--threads", type=int, default=20, help="Number of threads to use (default: 10)")
+
     args = parser.parse_args()
 
     if args.command == "reproduce":
@@ -112,6 +133,11 @@ def main():
         cli_show(args.localId)
     elif args.command == 'summary':
         cli_summary()
-
+    elif args.command == 'reproduce_all':
+        cli_reproduce_all()
+    elif args.command == 'reproduce_all_multithread':
+        cli_reproduce_all_multithread(args.threads)
+    elif args.command == 'srcmap':
+        cli_srcmap()
 if __name__ == "__main__":
     main()

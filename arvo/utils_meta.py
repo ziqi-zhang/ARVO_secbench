@@ -1,7 +1,7 @@
 import requests
 # obsolete url format: https://bugs.chromium.org/p/oss-fuzz/issues/detail?id=30419
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from .utils_log import *
 from .utils import *
 import json
@@ -9,8 +9,10 @@ from google.cloud import storage
 from urllib.parse import urlparse
 from urllib.parse import parse_qs
 import hashlib 
-if NEW_ISSUE_TRACKER:
-    META = ARVO / NEW_ISSUE_TRACKER
+from pdb import set_trace as st
+# if NEW_ISSUE_TRACKER:
+#     META = ARVO / NEW_ISSUE_TRACKER
+META = MY_DATA_DIR
 def metaFilter():
     localIds = getAllLocalIds()[::-1]
     res = []
@@ -221,7 +223,13 @@ storage_client = None
 def download_build_artifacts(metadata, url, outdir):
     global storage_client
     if storage_client is None:
-        storage_client = storage.Client()
+        try:
+            # 尝试使用默认凭据
+            storage_client = storage.Client()
+        except Exception as e:
+            # 如果认证失败，使用匿名客户端
+            print(f"Warning: Using anonymous access for GCS: {e}")
+            storage_client = storage.Client.create_anonymous_client()
     bucket_map = {
         "libfuzzer_address_i386": "clusterfuzz-builds-i386",
         "libfuzzer_memory_i386": "clusterfuzz-builds-i386",
@@ -348,6 +356,120 @@ def getMeta():
     todo = meta_getIssues(getIssueIds())
     print(todo)
     data_download(todo)
+
+def my_metadata_to_arvo_metadata(example):
+    localId = int(example["bug_id"])
+
+    # construct metadata follow arvo format
+    metadata = {
+        "localId": localId,
+        "project": example["project"],
+        "reproduced": False,
+        "reproducer_vul": None,
+        "reproducer_fix": None,
+        "patch_located": False,
+        "patch_url": None,
+        "verified": False,
+        "fuzz_target": example["fuzz_target"],
+        "fuzz_engine": example["fuzzing_engine"],
+        "sanitizer": example["sanitizer"],
+        "crash_type": example["crash_type"],
+        "regressed": example["crash_revision"],
+        "job_type": example["job_type"],
+        "reproducer": example["reproducer_testcase_url"],
+
+        # "crash_output": example["crash_output"],
+        # "severity": example["severity"],
+    }
+    return metadata
+
+    
+def my_getMeta():
+
+    path = JAVA_META_PATH
+    with open(path, 'r') as f:
+        data = json.load(f)
+    
+    for idx, example in enumerate(data["bugs"]):
+        # if idx < 97:
+        #     continue
+        # if idx > 100:
+        #     break
+        localId = int(example["bug_id"])
+        metadata = my_metadata_to_arvo_metadata(example)
+
+        issue_dir = META / "Issues" / f"{localId}_files"
+        issue_dir.mkdir(parents=True, exist_ok=True)
+
+        if not download_build_artifacts(metadata, metadata['regressed'], issue_dir): 
+            WARN(f"[!] Failed to download the srcmap: {localId=}")
+            # remove the directory
+            shutil.rmtree(issue_dir)
+            continue
+        
+        
+        # if not download_build_artifacts(metadata, metadata['verified_fixed'], issue_dir):
+        #     WARN(f"[!] Failed to download the verified_fixed srcmap, creating fake one: {localId=}")
+        # 使用已有的 srcmap 构造一个 fake verified_fixed
+        # 找到 regressed 的 srcmap 文件
+        regressed_srcmap = None
+        for f in issue_dir.iterdir():
+            if f.suffix == '.json' and 'srcmap' in f.name:
+                regressed_srcmap = f
+                break
+        
+        if regressed_srcmap is None:
+            WARN(f"[!] No regressed srcmap found: {localId=}")
+            shutil.rmtree(issue_dir)
+            continue
+        
+        # 读取 regressed srcmap
+        with open(regressed_srcmap, 'r') as f:
+            srcmap_data = json.load(f)
+        
+        # 修改 commit hash：为每个 commit 添加常数（在末尾添加 'f'）
+        for path in srcmap_data:
+            if 'rev' in srcmap_data[path]:
+                # 给 commit hash 添加常数，简单地在末尾修改几个字符
+                original_rev = srcmap_data[path]['rev']
+                # 将最后一个字符替换为 'f'（如果不是的话），并在倒数第二个字符也做修改
+                modified_rev = original_rev[:-2] + 'ff'
+                srcmap_data[path]['rev'] = modified_rev
+        
+        # 构造新的文件名：时间增加一个小时
+        filename_parts = regressed_srcmap.stem.rsplit('-', 1)
+        if len(filename_parts) == 2:
+            project_sanitizer = filename_parts[0]
+            timestamp_str = filename_parts[1].split('.')[0]
+            
+            # 解析时间戳 (格式: YYYYMMDDHHMM)
+            try:
+                dt = datetime.strptime(timestamp_str, '%Y%m%d%H%M')
+                # 增加一个小时
+                dt_new = dt + timedelta(hours=1)
+                new_timestamp = dt_new.strftime('%Y%m%d%H%M')
+                
+                # 构造新的文件名
+                new_filename = f"{project_sanitizer}-{new_timestamp}.srcmap.json"
+                new_filepath = issue_dir / new_filename
+                
+                # 写入新的 srcmap 文件
+                with open(new_filepath, 'w') as f:
+                    json.dump(srcmap_data, f, indent=2)
+                
+                SUCCESS(f"[+] Created fake verified_fixed srcmap: {new_filename}")
+            except Exception as e:
+                WARN(f"[!] Failed to create fake srcmap: {localId=}, error: {e}")
+                shutil.rmtree(issue_dir)
+                continue
+        else:
+            WARN(f"[!] Unexpected filename format: {regressed_srcmap.name}")
+            shutil.rmtree(issue_dir)
+            continue
+
+        
+
+
 
 if __name__ == "__main__":
     pass

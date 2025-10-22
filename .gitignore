@@ -30,3 +30,14 @@ FalsePositives.md
 diff
 eval_*.py
 Diffs
+
+arvo-run/
+cpp_data/
+java_data/
+mydata1/
+test_data1/
+Claude_README/
+tmp/
+
+arvo/CrashLog*
+arvo_my_test/
