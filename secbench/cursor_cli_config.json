@@ -1,0 +1,46 @@
+{
+    "permissions": {
+      "allow": [
+        "Shell(ls)",
+        "Shell(/src/tmp/secb)",
+        "Shell(secb)",
+        "Shell(python3)",
+        "Shell(python)",
+        "Shell(echo)",
+        "Shell(cat)",
+        "Shell(grep)",
+        "Shell(rg)",
+        "Shell(tee)",
+        "Shell(exit)",
+        "Shell(pwd)",
+        "Shell(cd)",
+        "Shell(mkdir)"
+      ],
+      "deny": []
+    },
+    "version": 1,
+    "editor": {
+      "vimMode": false
+    },
+    "model": {
+      "modelId": "composer-1",
+      "displayModelId": "composer-1",
+      "displayName": "Composer 1",
+      "displayNameShort": "Composer 1",
+      "aliases": []
+    },
+    "hasChangedDefaultModel": false,
+    "privacyCache": {
+      "ghostMode": false,
+      "privacyMode": 4,
+      "updatedAt": 1762040994797
+    },
+    "network": {
+      "useHttp1ForAgent": false
+    },
+    "approvalMode": "allowlist",
+    "sandbox": {
+      "mode": "disabled",
+      "networkAccess": "allowlist"
+    }
+  }
