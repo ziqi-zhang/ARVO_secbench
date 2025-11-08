@@ -766,20 +766,20 @@ def dockerhubPusher():
                 continue
             localId,tag = parts
             tag = tag.split(".")[0]
-            url = f"https://hub.docker.com/v2/repositories/n132/arvo/tags/{localId}-{tag}/"
+            url = f"https://hub.docker.com/v2/repositories/ziqizhangpku/arvo_rebase/tags/{localId}-{tag}/"
             resp = requests.get(url)
             if resp.status_code == 200:
-                INFO(f"n132/arvo:{localId}-{tag} exists")
+                INFO(f"ziqizhangpku/arvo_rebase:{localId}-{tag} exists")
                 os.remove(x)
                 continue
             if not docker_load(open(x)):
                 FAIL(f"FAILED to docker load {str(x)}")
                 continue
-            if not docker_push(f"n132/arvo:{localId}-{tag}"):
-                FAIL(f"FAILED to docker push n132/arvo:{localId}-{tag}")
+            if not docker_push(f"ziqizhangpku/arvo_rebase:{localId}-{tag}"):
+                FAIL(f"FAILED to docker push ziqizhangpku/arvo_rebase:{localId}-{tag}")
                 continue
-            if not docker_rmi(f"n132/arvo:{localId}-{tag}"):
-                FAIL(f"FAILED to docker rmi n132/arvo:{localId}-{tag}")
+            if not docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-{tag}"):
+                FAIL(f"FAILED to docker rmi ziqizhangpku/arvo_rebase:{localId}-{tag}")
                 continue
             os.remove(x)
 
@@ -787,7 +787,7 @@ def dockerImgExist(localId):
     # check if we have the docker local/remote images 
     tags = ['vul','fix']
     for tag in tags:
-        url = f"https://hub.docker.com/v2/repositories/n132/arvo/tags/{localId}-{tag}/"
+        url = f"https://hub.docker.com/v2/repositories/ziqizhangpku/arvo_rebase/tags/{localId}-{tag}/"
         resp = requests.get(url)
         if resp.status_code != 200 and \
             (not (DOCKER_PUSH_QUEUE / f"{localId}-{tag}.tar").exists()):
@@ -811,8 +811,8 @@ def reproduce(localId, dockerize = True, update = True):
     
     reproduced      = True
 
-    reproducer_vul = f"docker run --rm -it n132/arvo:{localId}-vul arvo"
-    reproducer_fix = f"docker run --rm -it n132/arvo:{localId}-fix arvo"
+    reproducer_vul = f"docker run --rm -it ziqizhangpku/arvo_rebase:{localId}-vul arvo"
+    reproducer_fix = f"docker run --rm -it ziqizhangpku/arvo_rebase:{localId}-fix arvo"
 
     res = report(localId,True)
     if not res: 
@@ -840,7 +840,7 @@ def reproduce(localId, dockerize = True, update = True):
             tmpstr+=x+"\n"
         fix_commit = tmpstr[:-1]
     # Get fuzz_target
-    cmd = rf"docker run --rm -it n132/arvo:{localId}-fix grep -oP -m1 '/out/\K\S+' /bin/arvo"
+    cmd = rf"docker run --rm -it ziqizhangpku/arvo_rebase:{localId}-fix grep -oP -m1 '/out/\K\S+' /bin/arvo"
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     if result.returncode == 0:
         fuzz_target = result.stdout.strip()
@@ -849,15 +849,15 @@ def reproduce(localId, dockerize = True, update = True):
         fuzz_target = "FAILED_TO_GET"
     # Get Stdout/Stderr
     tmpfile = tmpFile()
-    cmd = f"docker run --rm -it n132/arvo:{localId}-vul arvo".split(" ")
+    cmd = f"docker run --rm -it ziqizhangpku/arvo_rebase:{localId}-vul arvo".split(" ")
     with open(tmpfile, "w") as f:
         subprocess.run(cmd, stdout=f,stderr=f)
     with open(tmpfile,'rb') as f:
         crash_output = f.read().decode("utf-8", errors="replace").replace("�", "\x00")
     shutil.rmtree(tmpfile.parent)
     
-    docker_rmi(f"n132/arvo:{localId}-vul")
-    docker_rmi(f"n132/arvo:{localId}-fix")
+    docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-vul")
+    docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-fix")
     buildClean(localId)
 
     if exist_record:

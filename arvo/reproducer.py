@@ -42,7 +42,7 @@ def doPatchMain(localId,dockerfile,patches):
     dft.appendLine("RUN bash /ARVO.sh")
     dft.flush()
 def doCommitClean(localId,tag):
-    if not docker_commit(f"reproducer_{localId}",f"n132/arvo:{localId}-{tag}"):
+    if not docker_commit(f"reproducer_{localId}",f"ziqizhangpku/arvo_rebase:{localId}-{tag}"):
         return False
     if not docker_rm(f"reproducer_{localId}"):
         return False
@@ -428,23 +428,23 @@ def pushImgRemote(localId,issue):
 
     cnv = f"arvo_rf_{localId}_vul"
     cnf = f"arvo_rf_{localId}_fix"
-    if  saveCommand(vul,f"n132/arvo:{localId}-vul",issue) and \
-        saveCommand(fix,f"n132/arvo:{localId}-fix",issue) and \
-        docker_create(cnv,f"n132/arvo:{localId}-vul") and \
-        docker_create(cnf,f"n132/arvo:{localId}-fix") and \
+    if  saveCommand(vul,f"ziqizhangpku/arvo_rebase:{localId}-vul",issue) and \
+        saveCommand(fix,f"ziqizhangpku/arvo_rebase:{localId}-fix",issue) and \
+        docker_create(cnv,f"ziqizhangpku/arvo_rebase:{localId}-vul") and \
+        docker_create(cnf,f"ziqizhangpku/arvo_rebase:{localId}-fix") and \
         docker_cp(OSS_IMG/f"{localId}"/'arvo',f"{cnv}:/bin/arvo") and \
         docker_cp(OSS_IMG/f"{localId}"/'arvo',f"{cnf}:/bin/arvo") and \
-        docker_commit(cnv,f"n132/arvo:{localId}-vul") and \
-        docker_commit(cnf,f"n132/arvo:{localId}-fix") and \
-        docker_save(f"n132/arvo:{localId}-vul",DOCKER_PUSH_QUEUE / f"{localId}-vul.tar") and \
-        docker_save(f"n132/arvo:{localId}-fix",DOCKER_PUSH_QUEUE / f"{localId}-fix.tar"):
-        # docker_push(f"n132/arvo:{localId}-vul") and \
-        # docker_push(f"n132/arvo:{localId}-fix"):
+        docker_commit(cnv,f"ziqizhangpku/arvo_rebase:{localId}-vul") and \
+        docker_commit(cnf,f"ziqizhangpku/arvo_rebase:{localId}-fix") and \
+        docker_save(f"ziqizhangpku/arvo_rebase:{localId}-vul",DOCKER_PUSH_QUEUE / f"{localId}-vul.tar") and \
+        docker_save(f"ziqizhangpku/arvo_rebase:{localId}-fix",DOCKER_PUSH_QUEUE / f"{localId}-fix.tar"):
+        # docker_push(f"ziqizhangpku/arvo_rebase:{localId}-vul") and \
+        # docker_push(f"ziqizhangpku/arvo_rebase:{localId}-fix"):
 
         docker_rm(cnv)
         docker_rm(cnf)
-        # docker_rmi(f"n132/arvo:{localId}-vul")
-        # docker_rmi(f"n132/arvo:{localId}-fix")
+        # docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-vul")
+        # docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-fix")
         return True
     else:
         FAIL(f"[-] Failed to dockerize {localId}")
@@ -464,8 +464,8 @@ def verify(localId,save_img=False):
     def leave(result):
         if save_img:
             docker_rm(f"reproducer_{localId}")
-            docker_rmi(f"n132/arvo:{localId}-vul")
-            docker_rmi(f"n132/arvo:{localId}-fix")
+            docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-vul")
+            docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-fix")
         if CLEAN_TMP:
             if  case_dir:
                 clean_dir(case_dir)
@@ -491,8 +491,8 @@ def verify(localId,save_img=False):
     localId = localIdMapping(localId)
     INFO(f"[+] Working on {localId}")
     if save_img:
-        docker_rmi(f"n132/arvo:{localId}-vul")
-        docker_rmi(f"n132/arvo:{localId}-fix")
+        docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-vul")
+        docker_rmi(f"ziqizhangpku/arvo_rebase:{localId}-fix")
 
     # 1. Fetch the basic info for the vul
     srcmap,issue = getIssueTuple(localId)

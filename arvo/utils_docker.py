@@ -134,8 +134,8 @@ def docker_tag(src,dst):
     return check_call(cmd)
 
 def docker_pull_arvo(localId,tag="vul"):
-    cmd = ['docker','pull', f"n132/arvo:{localId}-{tag}"]
-    INFO(f"[+] Docker Pull: n132/arvo:{localId}-{tag}")
+    cmd = ['docker','pull', f"ziqizhangpku/arvo_rebase:{localId}-{tag}"]
+    INFO(f"[+] Docker Pull: ziqizhangpku/arvo_rebase:{localId}-{tag}")
     return check_call(cmd)
 
 def docker_push(name):
