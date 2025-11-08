@@ -2,8 +2,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
-# from .reproducer import verify
-from .myreproducer import verify_all_issues, verify_all_issues_multithread, verify
+from .reproducer import verify
+from .myreproducer import my_verify_all_issues, my_verify_all_issues_multithread, my_verify
 from .utils import *
 from .Locator import report
 from .utils_log import *
@@ -19,16 +19,26 @@ def cli_reproduce(localId):
         print("[-] Failed to Reproduce")
         return False
 
+def cli_my_reproduce(localId):
+    res = my_verify(localId, False)
+    if res:
+        out = OSS_IMG / f"{localId}"
+        print(f"[+] Successfully reproduced {localId=}, see: {out}")
+        return out
+    else:
+        print("[-] Failed to Reproduce")
+        return False
+
 def cli_srcmap():
     # Download all the srcmaps for the oss-fuzz issues
     res = my_getMeta()
     print(res)
 
-def cli_reproduce_all():
-    res = verify_all_issues(False)
+def cli_my_reproduce_all():
+    res = my_verify_all_issues(False)
 
-def cli_reproduce_all_multithread(num_threads=10):
-    res = verify_all_issues_multithread(False, num_threads)
+def cli_my_reproduce_all_multithread(num_threads=10):
+    res = my_verify_all_issues_multithread(False, num_threads)
 
 
 def cli_report(localId):
@@ -133,10 +143,12 @@ def main():
         cli_show(args.localId)
     elif args.command == 'summary':
         cli_summary()
-    elif args.command == 'reproduce_all':
-        cli_reproduce_all()
-    elif args.command == 'reproduce_all_multithread':
-        cli_reproduce_all_multithread(args.threads)
+    elif args.command == "my_reproduce":
+        cli_my_reproduce(args.localId)
+    elif args.command == 'my_reproduce_all':
+        cli_my_reproduce_all()
+    elif args.command == 'my_reproduce_all_multithread':
+        cli_my_reproduce_all_multithread(args.threads)
     elif args.command == 'srcmap':
         cli_srcmap()
 if __name__ == "__main__":

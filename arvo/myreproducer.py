@@ -21,8 +21,7 @@ from .utils_init import JAVA_SANITIZER_OUTPUT_DIR
 # Global
 CONTAINER_ENV = []
 
-# Build images directory
-BUILD_IMAGES_DIR = Path("java_data/build_images")
+
 
 def save_build_artifacts(localId, project_dir, results):
     """
@@ -619,6 +618,7 @@ def verify_one_issue(example,save_img=False):
     
     # if Save_img == True, we should make sure there is no two workers working
     # on the same localId or confliction may happen
+
     if not isinstance(localId,int):
         return False
         
@@ -776,7 +776,7 @@ def verify_one_issue(example,save_img=False):
     else:
         return leave(True)
 
-def verify(localId,save_img=False):
+def my_verify(localId,save_img=False):
     path = JAVA_META_PATH
     with open(path, 'r') as f:
         data = json.load(f)
@@ -785,7 +785,7 @@ def verify(localId,save_img=False):
             return verify_one_issue(example,save_img)
     return False
 
-def verify_all_issues(save_img=False):
+def my_verify_all_issues(save_img=False):
     path = JAVA_META_PATH
     with open(path, 'r') as f:
         data = json.load(f)
@@ -808,7 +808,7 @@ def _verify_one_issue_wrapper(args):
         FAIL(f"Exception in worker process: {str(e)}")
         return False
 
-def verify_all_issues_multithread(save_img=False, num_threads=10):
+def my_verify_all_issues_multithread(save_img=False, num_threads=10):
     """
     Verify all issues using multiple processes (not threads).
     
@@ -833,7 +833,12 @@ def verify_all_issues_multithread(save_img=False, num_threads=10):
     # bugs = data["bugs"][1876:2000]
     # bugs = data["bugs"][2000:2200]
 
-    bugs = data["bugs"][:200]
+
+    # CPP bugs
+    # bugs = data["bugs"][:300]
+    bugs = data["bugs"][300:600]
+
+
 
 
 

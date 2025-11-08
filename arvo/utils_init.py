@@ -40,15 +40,16 @@ MAPPING     = None
 
 # MY_DATA_DIR = Path("test_data")
 
-JAVA_DATA_DIR =  Path(DATA_HOME_DIR) / "java_data"
-# JAVA_DATA_DIR =  Path(DATA_HOME_DIR) / "cpp_data"
-
+# JAVA_DATA_DIR =  Path(DATA_HOME_DIR) / "java_data"
+JAVA_DATA_DIR =  Path(DATA_HOME_DIR) / "cpp_data"
+OSS_ERR     = JAVA_DATA_DIR / 'CrashLog'
+BUILD_IMAGES_DIR = JAVA_DATA_DIR / "build_images"
 
 JAVA_META_PATH = JAVA_DATA_DIR / "metadata.json"
 JAVA_ISSUE_DIR = JAVA_DATA_DIR 
 JAVA_SANITIZER_OUTPUT_DIR = JAVA_DATA_DIR / "sanitizer_output"
-DATADIR = JAVA_DATA_DIR
-MetaDataFile= JAVA_META_PATH
+# DATADIR = JAVA_DATA_DIR
+# MetaDataFile= JAVA_META_PATH
 
 MY_DATA_DIR = JAVA_DATA_DIR
 

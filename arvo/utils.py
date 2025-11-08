@@ -352,7 +352,18 @@ def mapMappingRev():
         tmp  = line.split(",")
         res[int(tmp[1])] = int(tmp[0])
     return res
+
 def getSrcmaps(localId):
+    def _cmp(a):
+        return str(a)
+    issue_dir = DATADIR / "Issues" / (str(localId) + "_files")
+    if not issue_dir.exists():
+        eventLog(f"No such issue_dir for {localId}")
+        return False
+    srcmap = list(issue_dir.glob('*.srcmap.json'))
+    srcmap.sort(key=_cmp)
+    return srcmap
+def getMySrcmaps(localId):
     def _cmp(a):
         return str(a)
     issue_dir = DATADIR / "Issues" / (str(localId) + "_files")
@@ -419,6 +430,16 @@ def getAllIssues():
         res.append(issue)
     return res
 def getIssue(localId):
+    data = getMetadata()
+    if isinstance(localId,str):
+        localId = int(localId)
+    for _ in data:
+        issue = json.loads(_)
+        if(issue['localId']==localId):
+            return issue
+    eventLog(f"No such issue: {localId}")
+    return False
+def getMyIssue(localId):
     data = getMetadata()
     if isinstance(localId,str):
         localId = int(localId)
@@ -502,6 +523,10 @@ def getSanitizer(fuzzer_sanitizer):
         fuzzer_sanitizer = False
     return fuzzer_sanitizer
 def getMetadata():
+    with open(MetaDataFile) as f:
+        data = f.readlines()
+    return data
+def getMyMetadata():
     with open(MetaDataFile) as f:
         # data = f.readlines()
         data = json.load(f)
