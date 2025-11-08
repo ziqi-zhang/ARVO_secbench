@@ -42,3 +42,4 @@ tmp/
 arvo/CrashLog*
 arvo_my_test/
 secbench_*
+arvo.db*
